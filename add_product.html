@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product | StockPulse</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">Stock<span>Pulse</span></div>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="add_product.html" class="active">+ Add Item</a>
+            <a href="audit.html">Web3 Audit</a>
+        </nav>
+    </header>
+
+    <main class="container" style="max-width:600px;">
+        <div class="stat-card">
+            <h2 style="margin-bottom:1rem;">Add New Inventory Item</h2>
+            <p id="js-error-msg" style="color:#ef4444; margin-bottom:1rem; display:none;"></p>
+
+            <form id="product-form" action="api/add_product.php" method="POST" enctype="multipart/form-data">
+                <div style="margin-bottom:1rem;">
+                    <label>SKU Code (e.g., ELEC-109)</label>
+                    <input type="text" id="sku" name="sku" required style="width:100%; padding:0.6rem;">
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label>Product Name</label>
+                    <input type="text" id="name" name="name" required style="width:100%; padding:0.6rem;">
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label>Category</label>
+                    <select id="category" name="category" style="width:100%; padding:0.6rem;">
+                        <option value="Electronics">Electronics</option>
+                        <option value="Groceries">Groceries</option>
+                        <option value="Stationery">Stationery</option>
+                    </select>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin-bottom:1rem;">
+                    <div>
+                        <label>Quantity</label>
+                        <input type="number" id="quantity" name="quantity" min="0" required style="width:100%; padding:0.6rem;">
+                    </div>
+                    <div>
+                        <label>Reorder Level</label>
+                        <input type="number" id="reorder_level" name="reorder_level" min="1" value="5" required style="width:100%; padding:0.6rem;">
+                    </div>
+                    <div>
+                        <label>Unit Price (₹)</label>
+                        <input type="number" step="0.01" id="price" name="price" min="0" required style="width:100%; padding:0.6rem;">
+                    </div>
+                </div>
+                <div style="margin-bottom:1.5rem;">
+                    <label>Product Image</label>
+                    <input type="file" name="product_image" accept="image/*" style="width:100%; margin-top:0.3rem;">
+                </div>
+                <button type="submit" class="btn-export" style="border:none; cursor:pointer; font-size:1rem;">Save Product</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="assets/js/validation.js"></script>
+</body>
+</html>

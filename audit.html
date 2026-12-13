@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web 3.0 Audit | StockPulse</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://jquery.com"></script>
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">Stock<span>Pulse</span></div>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="add_product.html">+ Add Item</a>
+            <a href="audit.html" class="active">Web3 Audit</a>
+        </nav>
+    </header>
+
+    <main class="container" style="max-width:750px;">
+        <div class="stat-card">
+            <h2 style="margin-bottom:0.5rem;">Web 3.0 Inventory Integrity Proof</h2>
+            <p style="color:#64748b; margin-bottom:1.5rem;">
+                Generates a SHA-256 cryptographic state hash of all stock records. Any unauthorized edit to a quantity or price alters this hash completely.
+            </p>
+
+            <button id="btn-generate-hash" class="btn-export" style="border:none; cursor:pointer; font-size:1rem; margin-bottom:1.5rem;">
+                Generate Current Ledger Hash
+            </button>
+
+            <div id="audit-result" style="display:none; background:#f8fafc; padding:1rem; border-radius:8px; border:1px solid #cbd5e1;">
+                <p><strong>Timestamp:</strong> <span id="audit-time"></span></p>
+                <p style="margin:0.5rem 0;"><strong>Verified Records:</strong> <span id="audit-count"></span></p>
+                <p><strong>SHA-256 State Hash:</strong></p>
+                <code id="audit-hash" style="display:block; word-break:break-all; background:#0f172a; color:#38bdf8; padding:0.75rem; border-radius:6px; margin-top:0.4rem;"></code>
+            </div>
+        </div>
+    </main>
+
+    <script src="assets/js/jquery-ajax.js"></script>
+</body>
+</html>

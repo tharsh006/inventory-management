@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | StockPulse</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body style="display:flex; justify-content:center; align-items:center; height:100vh;">
+    <form action="api/login.php" method="POST" class="stat-card" style="width:100%; max-width:380px;">
+        <h2 style="margin-bottom:1rem;">StockPulse Login</h2>
+        <div style="margin-bottom:1rem;">
+            <label>Username</label>
+            <input type="text" name="username" value="admin" required style="width:100%; padding:0.6rem; margin-top:0.3rem;">
+        </div>
+        <div style="margin-bottom:1.5rem;">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="admin123" required style="width:100%; padding:0.6rem; margin-top:0.3rem;">
+        </div>
+        <button type="submit" class="btn-export" style="width:100%; border:none; cursor:pointer; font-size:1rem;">Sign In</button>
+    </form>
+</body>
+</html>

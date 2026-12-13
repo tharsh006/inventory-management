@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPulse | Inventory Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://jquery.com"></script>
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">Stock<span>Pulse</span></div>
+        <nav>
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="add_product.html">+ Add Item</a>
+            <a href="audit.html">Web3 Audit</a>
+            <a href="api/export_report.php" class="btn-export">Export CSV</a>
+            <a href="api/login.php?logout=1" style="color: #f87171;">Logout</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Products</h3>
+                <p id="stat-total-items">0</p>
+            </div>
+            <div class="stat-card warning">
+                <h3>Low Stock Alerts</h3>
+                <p id="stat-low-stock">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Inventory Value</h3>
+                <p id="stat-total-value">₹0.00</p>
+            </div>
+        </section>
+
+        <section class="controls-bar">
+            <input type="text" id="live-search" placeholder="Search by Product Name or SKU..." autocomplete="off">
+            <select id="category-filter">
+                <option value="">All Categories</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Groceries">Groceries</option>
+                <option value="Stationery">Stationery</option>
+            </select>
+        </section>
+
+        <section class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock Level</th>
+                        <th>Quick Adjust</th>
+                    </tr>
+                </thead>
+                <tbody id="inventory-tbody"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="assets/js/validation.js"></script>
+    <script src="assets/js/jquery-ajax.js"></script>
+</body>
+</html>
