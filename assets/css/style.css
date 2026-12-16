@@ -204,3 +204,33 @@ tr:hover {
         overflow-x: auto;
     }
 }
+
+/* Sprint 7: Dark Mode Theme */
+body.dark-mode {
+    background-color: #0f172a;
+    color: #f1f5f9;
+}
+body.dark-mode .stat-card,
+body.dark-mode .table-container,
+body.dark-mode .controls-bar input,
+body.dark-mode .controls-bar select {
+    background-color: #1e293b;
+    color: #f1f5f9;
+    border-color: #334155;
+}
+body.dark-mode th {
+    background-color: #0f172a;
+    color: #94a3b8;
+}
+body.dark-mode td {
+    border-bottom-color: #334155;
+}
+.theme-toggle-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    padding: 0.35rem 0.7rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
