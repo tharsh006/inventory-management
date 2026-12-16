@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory Valuation & Reorder Report</title>
+    <script src="assets/js/jquery.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; color: #0f172a; padding: 2rem; max-width: 900px; margin: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        .summary { display: flex; gap: 2rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1rem; border-radius: 6px; border: 1px solid #cbd5e1; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { border: 1px solid #cbd5e1; padding: 0.6rem; text-align: left; }
+        th { background: #f1f5f9; }
+        .low { color: #dc2626; font-weight: bold; }
+        .no-print { margin-bottom: 1rem; display: flex; gap: 0.8rem; }
+        .btn { padding: 0.55rem 1.1rem; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.9rem; }
+        @media print { .no-print { display: none; } body { padding: 0; } }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+        <a class="btn" href="dashboard.html" style="background:#475569;">Back to Dashboard</a>
+    </div>
+
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.5rem;">Inventory Valuation & Stock Report</h1>
+            <p style="margin:0.3rem 0 0; color:#475569; font-size:0.9rem;">Generated on <span id="report-date"></span></p>
+        </div>
+        <strong>StockPulse Inventory</strong>
+    </div>
+
+    <div class="summary">
+        <div><strong>Total Products:</strong> <span id="rep-total">0</span></div>
+        <div><strong>Low Stock Items:</strong> <span id="rep-low" class="low">0</span></div>
+        <div><strong>Total Valuation:</strong> <span id="rep-val">₹0.00</span></div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Supplier</th>
+                <th>Unit Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="rep-tbody"></tbody>
+    </table>
+
+    <script>
+        $("#report-date").text(new Date().toLocaleString());
+        $.getJSON("api/products.php", function (res) {
+            $("#rep-total").text(res.stats.total_items);
+            $("#rep-low").text(res.stats.low_stock);
+            $("#rep-val").text("₹" + res.stats.total_value);
+
+            const $tbody = $("#rep-tbody").empty();
+            (res.products || []).forEach(p => {
+                const isLow = parseInt(p.quantity, 10) <= parseInt(p.reorder_level, 10);
+                $tbody.append(`
+                    <tr>
+                        <td>${p.sku || "—"}</td>
+                        <td>${p.name}</td>
+                        <td>${p.category}</td>
+                        <td>${p.supplier_name || "—"}</td>
+                        <td>₹${parseFloat(p.price).toFixed(2)}</td>
+                        <td>${p.quantity}</td>
+                        <td class="${isLow ? 'low' : ''}">${isLow ? 'REORDER NEEDED' : 'OK'}</td>
+                    </tr>
+                `);
+            });
+        });
+    </script>
+</body>
+</html>
