@@ -19,6 +19,42 @@
             <input type="password" name="password" placeholder="admin123" required style="width:100%; padding:0.6rem; margin-top:0.3rem;">
         </div>
         <button type="submit" class="btn-export" style="width:100%; border:none; cursor:pointer; font-size:1rem;">Sign In</button>
+
+        <div style="text-align:center; margin:1rem 0 0.6rem; color:#64748b; font-size:0.85rem;">— or —</div>
+        <div id="googleBtnContainer" style="display:flex; justify-content:center;"></div>
     </form>
+
+    <script>
+    async function initGoogleSignIn() {
+      try {
+        const res = await fetch("api/google_config.php");
+        const { client_id } = await res.json();
+        if (!client_id || !window.google || !google.accounts) return;
+        google.accounts.id.initialize({
+          client_id: client_id,
+          callback: async (response) => {
+            const loginRes = await fetch("api/google_login.php", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ credential: response.credential })
+            });
+            const data = await loginRes.json();
+            if (data.status === "success") {
+              window.location.href = "dashboard.html";
+            } else {
+              alert(data.message || "Google login failed");
+            }
+          }
+        });
+        google.accounts.id.renderButton(
+          document.getElementById("googleBtnContainer"),
+          { theme: "outline", size: "large", width: 300 }
+        );
+      } catch (e) {
+        console.error("Google Sign-In error:", e);
+      }
+    }
+    window.addEventListener("load", initGoogleSignIn);
+    </script>
 </body>
 </html>
