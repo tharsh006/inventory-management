@@ -7,7 +7,7 @@ header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 
 $output = fopen('php://output', 'w');
-fputcsv($output, ['ID', 'SKU', 'Product Name', 'Category', 'Quantity', 'Reorder Level', 'Unit Price', 'Total Value', 'Status']);
+fputcsv($output, ['ID', 'Code', 'Product Name', 'Category', 'Quantity', 'Reorder Level', 'Unit Price', 'Total Value', 'Status']);
 
 $result = $conn->query("SELECT * FROM products ORDER BY category, name");
 while ($row = $result->fetch_assoc()) {

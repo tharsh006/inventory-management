@@ -3,23 +3,32 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (productForm) {
         productForm.addEventListener("submit", function (event) {
-            const skuInput = document.getElementById("sku").value.trim().toUpperCase();
-            const qtyInput = Number(document.getElementById("quantity").value);
-            const priceInput = parseFloat(document.getElementById("price").value);
+            const codeInput = document.getElementById("sku").value.trim().toUpperCase();
+            const nameInput = document.getElementById("name").value.trim();
+            const qtyVal = document.getElementById("quantity").value.trim();
+            const priceVal = document.getElementById("price").value.trim();
             const errorBox = document.getElementById("js-error-msg");
 
-            const skuRegex = /^[A-Z0-9-]{3,20}$/;
-
-            if (!skuRegex.test(skuInput)) {
+            if (codeInput === "" && nameInput === "") {
                 event.preventDefault();
-                errorBox.textContent = "Invalid SKU format. Use uppercase letters, numbers, and hyphens (e.g., ELEC-109).";
+                errorBox.textContent = "Please enter either a Code or a Product Name.";
                 errorBox.style.display = "block";
                 return;
             }
 
-            if (isNaN(qtyInput) || qtyInput < 0 || isNaN(priceInput) || priceInput <= 0) {
+            const codeRegex = /^[A-Z0-9-]{2,20}$/;
+            if (codeInput !== "" && !codeRegex.test(codeInput)) {
                 event.preventDefault();
-                errorBox.textContent = "Quantity must be 0 or higher, and Price must be greater than 0.";
+                errorBox.textContent = "Invalid Code format. Use 2–20 letters, numbers, or hyphens (e.g., ELEC-109).";
+                errorBox.style.display = "block";
+                return;
+            }
+
+            const qtyInput = Number(qtyVal);
+            const priceInput = parseFloat(priceVal);
+            if (qtyVal === "" || priceVal === "" || isNaN(qtyInput) || qtyInput < 0 || isNaN(priceInput) || priceInput <= 0) {
+                event.preventDefault();
+                errorBox.textContent = "Stock Level (0 or higher) and Price (greater than 0) are compulsory.";
                 errorBox.style.display = "block";
                 return;
             }

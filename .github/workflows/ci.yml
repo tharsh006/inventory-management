@@ -1,0 +1,31 @@
+name: Inventory App CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli, json
+
+      - name: Lint all PHP files
+        run: find . -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Verify database schema dump exists
+        run: test -s database.sql
+
+      - name: Test Docker image build
+        if: hashFiles('Dockerfile') != ''
+        run: docker build -t inventory-management:ci .
