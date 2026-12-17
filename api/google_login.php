@@ -1,46 +1,84 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 header('Content-Type: application/json');
-require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/../config/db.php';
 
 $input = json_decode(file_get_contents('php://input'), true);
 $idToken = $input['credential'] ?? '';
-$clientId = getenv('GOOGLE_CLIENT_ID') ?: '626579960367-sjtqinjhr21gksggstpn8s3rvmlvj449.apps.googleusercontent.com';
+$clientId = getenv('GOOGLE_CLIENT_ID') ?: 'https://googleusercontent.com';
 
 if (!$idToken) {
     echo json_encode(['success' => false, 'message' => 'Missing Google credential.']);
     exit;
 }
 
-$verifyUrl = 'https://googleapis.com' . urlencode($idToken);
-$response = @file_get_contents($verifyUrl);
+$verifyUrl = 'https://https://googleapis.com/tokeninfo?id_token=' . urlencode($idToken);
+$ch = curl_init($verifyUrl);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+$response = curl_exec($ch);
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
+
 $payload = $response ? json_decode($response, true) : null;
 
-if (!$payload || ($payload['aud'] ?? '') !== $clientId) {
+if ($httpCode !== 200 || !$payload || ($payload['aud'] ?? '') !== $clientId) {
     echo json_encode(['success' => false, 'message' => 'Invalid Google token.']);
     exit;
 }
 
 $googleId = $payload['sub'];
-$email = $payload['email'] ?? '';
-$username = explode('@', $email)[0] ?: ('user_' . substr($googleId, 0, 6));
+$email    = $payload['email'] ?? '';
+$baseName = $payload['name'] ?? (explode('@', $email)[0] ?: ('user_' . substr($googleId, -4)));
 
-$stmt = $pdo->prepare("SELECT id, username FROM users WHERE google_id = ? OR email = ? LIMIT 1");
-$stmt->execute([$googleId, $email]);
-$user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-if (!$user) {
-    $insert = $pdo->prepare("INSERT INTO users (username, password, email, google_id) VALUES (?, '', ?, ?)");
-    $insert->execute([$username, $email, $googleId]);
-    $userId = $pdo->lastInsertId();
-} else {
-    $userId = $user['id'];
-    $username = $user['username'];
-    $upd = $pdo->prepare("UPDATE users SET google_id = ?, email = ? WHERE id = ?");
-    $upd->execute([$googleId, $email, $userId]);
+$stmt = $conn->prepare("SELECT id, username, role FROM users WHERE google_id = ? OR email = ? LIMIT 1");
+if (!$stmt) {
+    echo json_encode(['success' => false, 'message' => 'DB error: ' . $conn->error]);
+    exit;
 }
+$stmt->bind_param("ss", $googleId, $email);
+$stmt->execute();
+$result = $stmt->get_result();
 
-$_SESSION['user_id'] = $userId;
-$_SESSION['username'] = $username;
+if ($user = $result->fetch_assoc()) {
+    $upd = $conn->prepare("UPDATE users SET google_id = ?, email = ? WHERE id = ?");
+    $upd->bind_param("ssi", $googleId, $email, $user['id']);
+    $upd->execute();
+    $upd->close();
+} else {
+    $defaultRole = 'staff';
+    $randomPass  = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
+    $username    = $baseName;
 
-echo json_encode(['success' => true]);
+    $chk = $conn->prepare("SELECT id FROM users WHERE username = ? LIMIT 1");
+    $chk->bind_param("s", $username);
+    $chk->execute();
+    if ($chk->get_result()->num_rows > 0) {
+        $username = $baseName . '_' . substr($googleId, -4);
+    }
+    $chk->close();
+
+    $ins = $conn->prepare("INSERT INTO users (username, password, role, email, google_id) VALUES (?, ?, ?, ?, ?)");
+    if (!$ins) {
+        echo json_encode(['success' => false, 'message' => 'Insert error: ' . $conn->error]);
+        exit;
+    }
+    $ins->bind_param("sssss", $username, $randomPass, $defaultRole, $email, $googleId);
+    $ins->execute();
+    $user = [
+        'id'       => $ins->insert_id,
+        'username' => $username,
+        'role'     => $defaultRole
+    ];
+    $ins->close();
+}
+$stmt->close();
+
+$_SESSION['user_id']  = $user['id'];
+$_SESSION['username'] = $user['username'];
+$_SESSION['role']     = $user['role'];
+
+echo json_encode(['success' => true, 'role' => $user['role']]);
+$conn->close();

@@ -4,82 +4,51 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login | Inventory Manager</title>
-  <script src="https://google.com" async defer></script>
+  <script src="https://https://google.com/gsi/client" async defer></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f1f5f9;
-      color: #0f172a;
+      margin: 0; min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; background: #f1f5f9; color: #0f172a;
     }
     .login-card {
-      width: 100%;
-      max-width: 380px;
-      background: #ffffff;
-      padding: 2rem;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      width: 100%; max-width: 380px; background: #ffffff; padding: 2rem;
+      border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
     }
     h2 { margin: 0 0 1.25rem; font-size: 1.35rem; }
     label { display: block; font-size: 0.875rem; margin-bottom: 0.35rem; color: #334155; }
     input {
-      width: 100%;
-      padding: 0.65rem 0.75rem;
-      margin-bottom: 1rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 0.95rem;
+      width: 100%; padding: 0.65rem 0.75rem; margin-bottom: 1rem;
+      border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;
     }
     button[type="submit"] {
-      width: 100%;
-      padding: 0.7rem;
-      background: #0284c7;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
+      width: 100%; padding: 0.7rem; background: #0284c7; color: #ffffff;
+      border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
     }
     button[type="submit"]:hover { background: #0369a1; }
     .divider {
-      display: flex;
-      align-items: center;
-      text-align: center;
-      margin: 1.1rem 0;
-      color: #64748b;
-      font-size: 0.85rem;
+      display: flex; align-items: center; text-align: center;
+      margin: 1.1rem 0; color: #64748b; font-size: 0.85rem;
     }
-    .divider::before, .divider::after {
-      content: "";
-      flex: 1;
-      border-bottom: 1px solid #e2e8f0;
-    }
+    .divider::before, .divider::after { content: ""; flex: 1; border-bottom: 1px solid #e2e8f0; }
     .divider:not(:empty)::before { margin-right: 0.65rem; }
     .divider:not(:empty)::after { margin-left: 0.65rem; }
     #googleBtn { display: flex; justify-content: center; min-height: 40px; }
     .error-msg {
-      color: #dc2626;
-      font-size: 0.875rem;
-      margin-top: 0.85rem;
-      text-align: center;
-      min-height: 1.2rem;
+      color: #dc2626; font-size: 0.875rem; margin-top: 0.85rem;
+      text-align: center; min-height: 1.2rem;
     }
   </style>
 </head>
 <body>
   <div class="login-card">
     <h2>Inventory Manager Login</h2>
-    <form id="loginForm">
+    <form id="loginForm" action="api/login.php" method="POST">
       <label for="username">Username</label>
-      <input type="text" id="username" name="username" required autocomplete="username" />
+      <input type="text" id="username" name="username" value="admin" required autocomplete="username" />
 
       <label for="password">Password</label>
-      <input type="password" id="password" name="password" required autocomplete="current-password" />
+      <input type="password" id="password" name="password" placeholder="admin123" required autocomplete="current-password" />
 
       <button type="submit">Sign In</button>
     </form>
@@ -92,32 +61,6 @@
   <script>
     const errorMsg = document.getElementById("errorMsg");
 
-    // Standard username/password login
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      errorMsg.textContent = "";
-
-      const username = document.getElementById("username").value.trim();
-      const password = document.getElementById("password").value;
-
-      try {
-        const res = await fetch("api/login.php", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, password }),
-        });
-        const data = await res.json();
-        if (data.success) {
-          window.location.href = "dashboard.html";
-        } else {
-          errorMsg.textContent = data.message || "Invalid username or password.";
-        }
-      } catch (err) {
-        errorMsg.textContent = "Network error during sign in.";
-      }
-    });
-
-    // Handle Google ID token callback
     async function handleGoogleCredentialResponse(response) {
       errorMsg.textContent = "";
       try {
@@ -126,7 +69,14 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ credential: response.credential }),
         });
-        const data = await res.json();
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          errorMsg.textContent = "Server error: " + text.slice(0, 120);
+          return;
+        }
         if (data.success) {
           window.location.href = "dashboard.html";
         } else {
@@ -137,7 +87,6 @@
       }
     }
 
-    // Fetch Client ID from backend and render Google Sign-In button
     async function initGoogleSignIn() {
       try {
         const res = await fetch("api/google_config.php");
@@ -166,4 +115,3 @@
   </script>
 </body>
 </html>
-
