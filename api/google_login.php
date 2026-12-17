@@ -8,14 +8,14 @@ require_once __DIR__ . '/../config/db.php';
 
 $input = json_decode(file_get_contents('php://input'), true);
 $idToken = $input['credential'] ?? '';
-$clientId = getenv('GOOGLE_CLIENT_ID') ?: 'https://googleusercontent.com';
+$clientId = getenv('GOOGLE_CLIENT_ID') ?: '626579960367-sjtqinjhr21gksggstpn8s3rvmlvj449.apps.googleusercontent.com';
 
 if (!$idToken) {
     echo json_encode(['success' => false, 'message' => 'Missing Google credential.']);
     exit;
 }
 
-$verifyUrl = 'https://https://googleapis.com/tokeninfo?id_token=' . urlencode($idToken);
+$verifyUrl = 'https://https://googleapis.com/tokeninfo?id_token=/tokeninfo?id_token=' . urlencode($idToken);
 $ch = curl_init($verifyUrl);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 $response = curl_exec($ch);
